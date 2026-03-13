@@ -1,0 +1,684 @@
+// ============================================================
+//  ViewTube — Estilos SCSS
+//  Organizado com: variáveis, mixins, aninhamento e partials
+// ============================================================
+
+
+// ── 1. VARIÁVEIS ─────────────────────────────────────────────
+
+// Cores de fundo
+$bg-deep:   #0b0d11;
+$bg-card:   #13161d;
+$bg-hover:  #1c2030;
+$bg-pill:   #1e2235;
+$chip-bg:   #1a1f30;
+
+// Bordas
+$border:    #252a3a;
+
+// Cores de destaque
+$accent:    #e63946;
+$accent2:   #f4a261;
+
+// Tipografia
+$text-1:    #eef0f8;
+$text-2:    #8a90ab;
+$text-3:    #555c78;
+
+// Fontes
+$font:      'Outfit', sans-serif;
+$mono:      'Space Mono', monospace;
+
+// Layout
+$sidebar-w: 240px;
+$header-h:  60px;
+
+// Transições
+$trans-fast: .15s;
+$trans-mid:  .2s;
+$trans-slow: .25s;
+
+
+// ── 2. MIXINS ────────────────────────────────────────────────
+
+/// Flexbox centralizado
+@mixin flex-center($gap: 0) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  @if $gap > 0 { gap: $gap; }
+}
+
+/// Flexbox alinhado ao centro (sem justify)
+@mixin flex-middle($gap: 0) {
+  display: flex;
+  align-items: center;
+  @if $gap > 0 { gap: $gap; }
+}
+
+/// Esconder scrollbar
+@mixin no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/// Texto com clamp (multi-linha)
+@mixin line-clamp($lines) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/// Avatar circular com gradiente
+@mixin avatar($size, $from, $to) {
+  width: $size;
+  height: $size;
+  border-radius: 50%;
+  background: linear-gradient(135deg, $from, $to);
+  @include flex-center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/// Transição rápida para propriedades comuns
+@mixin transition($props...) {
+  transition: $props;
+}
+
+/// Badge de posição absoluta
+@mixin absolute-badge($top, $right: null, $bottom: null, $left: null) {
+  position: absolute;
+  @if $top    { top: $top; }
+  @if $right  { right: $right; }
+  @if $bottom { bottom: $bottom; }
+  @if $left   { left: $left; }
+}
+
+
+// ── 3. RESET & BASE ──────────────────────────────────────────
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: $font;
+  background: $bg-deep;
+  color: $text-1;
+  scroll-behavior: smooth;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  font-family: $font;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+img { display: block; }
+
+
+// ── 4. SCROLLBAR ─────────────────────────────────────────────
+
+::-webkit-scrollbar        { width: 6px; height: 6px; }
+::-webkit-scrollbar-track  { background: $bg-deep; }
+::-webkit-scrollbar-thumb  { background: $border; border-radius: 99px; }
+
+
+// ── 5. ANIMAÇÕES ─────────────────────────────────────────────
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+
+// ── 6. HEADER ────────────────────────────────────────────────
+
+header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  height: $header-h;
+  @include flex-middle(16px);
+  padding: 0 20px;
+  background: rgba(11, 13, 17, .92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid $border;
+}
+
+// Logo
+.logo {
+  @include flex-middle(8px);
+  flex-shrink: 0;
+  min-width: 180px;
+
+  &-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: $accent;
+    @include flex-center;
+
+    svg { width: 18px; height: 18px; fill: #fff; }
+  }
+
+  &-text {
+    font-family: $mono;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.5px;
+
+    span { color: $accent; }
+  }
+}
+
+// Barra de pesquisa
+.search-bar {
+  flex: 1;
+  max-width: 600px;
+  margin: 0 auto;
+  @include flex-middle;
+
+  input {
+    flex: 1;
+    height: 40px;
+    padding: 0 16px;
+    background: $bg-card;
+    border: 1.5px solid $border;
+    border-right: none;
+    border-radius: 20px 0 0 20px;
+    color: $text-1;
+    font-family: $font;
+    font-size: .93rem;
+    outline: none;
+    @include transition(border-color $trans-mid);
+
+    &::placeholder { color: $text-3; }
+    &:focus        { border-color: $accent; }
+  }
+
+  button {
+    height: 40px;
+    width: 56px;
+    background: $bg-pill;
+    border: 1.5px solid $border;
+    border-left: none;
+    border-radius: 0 20px 20px 0;
+    @include flex-center;
+    color: $text-2;
+    @include transition(background $trans-mid, color $trans-mid);
+
+    svg { width: 18px; height: 18px; }
+
+    &:hover {
+      background: $accent;
+      color: #fff;
+      border-color: $accent;
+    }
+  }
+}
+
+// Ações do header
+.header-actions {
+  @include flex-middle(8px);
+  margin-left: auto;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  @include flex-center;
+  color: $text-2;
+  position: relative;
+  @include transition(background $trans-mid, color $trans-mid);
+
+  svg { width: 20px; height: 20px; }
+
+  &:hover {
+    background: $bg-hover;
+    color: $text-1;
+  }
+}
+
+.badge {
+  @include absolute-badge(4px, 4px);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: $accent;
+  font-size: .6rem;
+  font-weight: 700;
+  @include flex-center;
+  border: 2px solid $bg-deep;
+}
+
+.sign-in-btn {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  border: 1.5px solid $border;
+  @include flex-middle(6px);
+  font-size: .88rem;
+  font-weight: 600;
+  color: $text-1;
+  @include transition(background $trans-mid, border-color $trans-mid);
+
+  svg { width: 16px; height: 16px; }
+
+  &:hover {
+    background: $bg-hover;
+    border-color: $text-3;
+  }
+}
+
+.avatar {
+  @include avatar(34px, $accent, $accent2);
+  font-size: .85rem;
+  cursor: pointer;
+  border: 2px solid $border;
+  @include transition(border-color $trans-mid);
+
+  &:hover { border-color: $accent; }
+}
+
+
+// ── 7. LAYOUT ────────────────────────────────────────────────
+
+.layout {
+  display: flex;
+  padding-top: $header-h;
+  min-height: 100vh;
+}
+
+
+// ── 8. SIDEBAR ───────────────────────────────────────────────
+
+aside {
+  width: $sidebar-w;
+  flex-shrink: 0;
+  position: fixed;
+  top: $header-h;
+  bottom: 0;
+  left: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 0 24px;
+  border-right: 1px solid $border;
+  background: $bg-deep;
+}
+
+.nav-section {
+  padding: 0 12px 8px;
+
+  & + & {
+    border-top: 1px solid $border;
+    padding-top: 12px;
+    margin-top: 4px;
+  }
+}
+
+.nav-label {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: $text-3;
+  padding: 4px 8px 8px;
+}
+
+.nav-item {
+  @include flex-middle(14px);
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: .9rem;
+  font-weight: 500;
+  color: $text-2;
+  cursor: pointer;
+  position: relative;
+  @include transition(background $trans-fast, color $trans-fast);
+
+  svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+  &:hover {
+    background: $bg-hover;
+    color: $text-1;
+  }
+
+  &.active {
+    background: $bg-pill;
+    color: $text-1;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 60%;
+      border-radius: 0 3px 3px 0;
+      background: $accent;
+    }
+  }
+}
+
+.nav-count {
+  margin-left: auto;
+  font-size: .73rem;
+  font-family: $mono;
+  background: $chip-bg;
+  padding: 2px 7px;
+  border-radius: 99px;
+  color: $text-3;
+}
+
+.channel-avatar {
+  @include avatar(28px, $accent, $accent2);
+  font-size: .75rem;
+}
+
+
+// ── 9. MAIN ──────────────────────────────────────────────────
+
+main {
+  flex: 1;
+  margin-left: $sidebar-w;
+  padding: 20px 24px 48px;
+  min-width: 0;
+}
+
+
+// ── 10. CHIPS ────────────────────────────────────────────────
+
+.chips {
+  @include flex-middle(8px);
+  overflow-x: auto;
+  padding-bottom: 16px;
+  margin-bottom: 4px;
+  @include no-scrollbar;
+}
+
+.chip {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: .84rem;
+  font-weight: 500;
+  white-space: nowrap;
+  background: $bg-pill;
+  color: $text-2;
+  border: 1px solid $border;
+  cursor: pointer;
+  @include transition(background $trans-fast, color $trans-fast, border-color $trans-fast);
+
+  &:hover {
+    background: $bg-hover;
+    color: $text-1;
+  }
+
+  &.active {
+    background: $text-1;
+    color: $bg-deep;
+    border-color: $text-1;
+  }
+}
+
+
+// ── 11. SECTION TITLE ────────────────────────────────────────
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: $text-2;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  @include flex-middle(10px);
+  margin-bottom: 16px;
+  margin-top: 8px;
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: $border;
+  }
+}
+
+
+// ── 12. VIDEO GRID ───────────────────────────────────────────
+
+.video-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.video-card {
+  flex: 0 0 calc(33.333% - 14px);
+  min-width: 240px;
+  cursor: pointer;
+  animation: fadeUp .4s both;
+
+  // Delays escalonados para os primeiros 9 cards
+  @for $i from 1 through 9 {
+    &:nth-child(#{$i}) { animation-delay: #{$i * 0.05}s; }
+  }
+
+  &:hover {
+    .thumb-wrap {
+      transform: scale(1.03);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, .55);
+    }
+
+    .thumb-overlay { opacity: 1; }
+    .play-btn      { transform: scale(1); }
+    .card-title    { color: #fff; }
+  }
+}
+
+// Thumbnail
+.thumb-wrap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: $bg-card;
+  aspect-ratio: 16 / 9;
+  @include transition(transform $trans-slow, box-shadow $trans-slow);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    @include transition(opacity .3s);
+  }
+}
+
+.thumb-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, .7) 0%, transparent 55%);
+  opacity: 0;
+  @include transition(opacity $trans-slow);
+  @include flex-center;
+}
+
+.play-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba($accent, .85);
+  backdrop-filter: blur(4px);
+  @include flex-center;
+  transform: scale(.8);
+  @include transition(transform $trans-mid);
+
+  svg { width: 20px; height: 20px; fill: #fff; margin-left: 2px; }
+}
+
+.duration {
+  @include absolute-badge(null, 8px, 8px);
+  background: rgba(0, 0, 0, .82);
+  color: #fff;
+  font-family: $mono;
+  font-size: .73rem;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-weight: 700;
+}
+
+.live-badge {
+  @include absolute-badge(8px, null, null, 8px);
+  background: $accent;
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  padding: 2px 8px;
+  border-radius: 5px;
+}
+
+// Info abaixo do thumb
+.card-info {
+  @include flex-middle(10px);
+  padding: 10px 4px 0;
+}
+
+.ch-avatar {
+  @include avatar(36px, $accent, $accent2);
+  font-size: .85rem;
+}
+
+.card-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-title {
+  font-size: .92rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: $text-1;
+  @include line-clamp(2);
+  margin-bottom: 4px;
+  @include transition(color $trans-fast);
+}
+
+.card-channel {
+  font-size: .8rem;
+  color: $text-2;
+  margin-bottom: 2px;
+}
+
+.card-stats {
+  font-size: .78rem;
+  color: $text-3;
+  @include flex-middle(6px);
+}
+
+.dot { opacity: .5; }
+
+
+// ── 13. SHORTS ───────────────────────────────────────────────
+
+.shorts-row {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 32px;
+  @include no-scrollbar;
+}
+
+.short-card {
+  flex: 0 0 160px;
+  cursor: pointer;
+  animation: fadeUp .4s both;
+
+  &:hover {
+    .short-thumb {
+      transform: scale(1.04);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+    }
+
+    .thumb-overlay { opacity: 1; }
+  }
+}
+
+.short-thumb {
+  border-radius: 12px;
+  overflow: hidden;
+  background: $bg-card;
+  aspect-ratio: 9 / 16;
+  position: relative;
+  @include transition(transform $trans-slow, box-shadow $trans-slow);
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+
+  .thumb-overlay {
+    align-items: flex-end;
+    padding: 12px;
+  }
+}
+
+.short-title {
+  margin-top: 8px;
+  font-size: .82rem;
+  font-weight: 600;
+  @include line-clamp(2);
+  color: $text-1;
+  line-height: 1.3;
+}
+
+.short-views {
+  font-size: .75rem;
+  color: $text-3;
+  margin-top: 3px;
+}
+
+
+// ── 14. FOOTER ───────────────────────────────────────────────
+
+footer {
+  margin-left: $sidebar-w;
+  padding: 20px 24px;
+  border-top: 1px solid $border;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: .78rem;
+  color: $text-3;
+
+  a:hover { color: $text-2; }
+}
+
+
+// ── 15. RESPONSIVIDADE ───────────────────────────────────────
+
+@media (max-width: 1100px) {
+  .video-card { flex: 0 0 calc(50% - 10px); }
+}
+
+@media (max-width: 780px) {
+  aside { display: none; }
+
+  main,
+  footer {
+    margin-left: 0;
+    padding: 16px;
+  }
+
+  .video-card { flex: 0 0 100%; }
+  .logo-text  { display: none; }
+}
